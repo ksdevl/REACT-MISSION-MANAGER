@@ -1,8 +1,20 @@
 
-import { useNotification } from '../../contexts/NotificationContext'
+
+import { useEffect } from 'react'
+import { useNotification } from '../../hooks/useNotification'
 
 function Notification() {
   const { notification, clearNotification } = useNotification()
+
+  useEffect(() => {
+    if (!notification) return
+
+    const timer = setTimeout(() => {
+      clearNotification()
+    }, 3000)
+
+    return () => clearTimeout(timer)
+  }, [notification, clearNotification])
 
   if (!notification) return null
 
@@ -10,6 +22,7 @@ function Notification() {
     <div
       className={`notification notification-${notification.type}`}
       role="status"
+      aria-live="polite"
     >
       <span>{notification.message}</span>
 

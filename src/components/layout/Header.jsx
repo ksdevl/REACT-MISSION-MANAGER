@@ -1,5 +1,5 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { useAuth } from '../../contexts/AuthContext'
+import { useAuth } from '../../hooks/useAuth'
 function Header(){
  const {user,signOut}=useAuth(); const navigate=useNavigate()
  const handleLogout=async()=>{const {error}=await signOut();if(error){alert(`로그아웃 실패: ${error.message}`);return}navigate('/login')}

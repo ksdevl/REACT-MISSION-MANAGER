@@ -1,7 +1,6 @@
-
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
-import { useAuth } from '../contexts/AuthContext'
+import { useAuth } from './useAuth'
 
 function useItemDetail(id) {
   const { user } = useAuth()
@@ -38,7 +37,17 @@ function useItemDetail(id) {
   }, [id, user])
 
   useEffect(() => {
-    fetchItem()
+    let active = true
+
+    Promise.resolve().then(() => {
+      if (active) {
+        return fetchItem()
+      }
+    })
+
+    return () => {
+      active = false
+    }
   }, [fetchItem])
 
   return {

@@ -1,22 +1,19 @@
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-} from 'react'
-
+import { useEffect, useState } from 'react'
+import AuthContext from './AuthContext'
 import { supabase } from '../lib/supabase'
-
-const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    let mounted = true
+
     async function getInitialSession() {
       const { data, error } = await supabase.auth.getSession()
+
+      if (!mounted) return
 
       if (error) {
         console.error('로그인 상태 확인 오류:', error)
@@ -31,11 +28,14 @@ export function AuthProvider({ children }) {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!mounted) return
+
       setUser(session?.user ?? null)
       setLoading(false)
     })
 
     return () => {
+      mounted = false
       subscription.unsubscribe()
     }
   }, [])
@@ -47,9 +47,7 @@ export function AuthProvider({ children }) {
       password,
     })
 
-    if (error) {
-      throw error
-    }
+    if (error) throw error
 
     return {
       user: data.user,
@@ -84,16 +82,4 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   )
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext)
-
-  if (!context) {
-    throw new Error(
-      'useAuth는 AuthProvider 내부에서 사용해야 합니다.'
-    )
-  }
-
-  return context
 }
