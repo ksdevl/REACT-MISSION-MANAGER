@@ -33,24 +33,32 @@ function Login() {
     setLoading(true)
 
     try {
-      const { data, error } = isSignUp
-        ? await signUp(email.trim(), password)
-        : await signIn(email.trim(), password)
-
-      if (error) {
-        throw error
-      }
-
       if (isSignUp) {
-        setMessage('회원가입이 완료되었습니다. 로그인해 주세요.')
-        setIsSignUp(false)
+        const result = await signUp(email, password)
+
+        if (result.requiresEmailConfirmation) {
+          setMessage(
+            '회원가입이 완료되었습니다. 이메일로 전송된 인증 링크를 확인해 주세요.'
+          )
+        } else {
+          setMessage(
+            '회원가입 및 로그인이 완료되었습니다.'
+          )
+        }
+
         setPassword('')
+        setIsSignUp(false)
       } else {
-        setMessage('로그인 성공!')
+        const { error } = await signIn(email, password)
+
+        if (error) throw error
+
         navigate('/')
       }
     } catch (err) {
-      setError(err.message || '인증 처리 중 오류가 발생했습니다.')
+      setError(
+        err.message || '인증 처리 중 오류가 발생했습니다.'
+      )
     } finally {
       setLoading(false)
     }
@@ -58,18 +66,29 @@ function Login() {
 
   return (
     <div className="auth-container">
-      <div className="auth-card">
-        <h1>{isSignUp ? '회원가입' : '로그인'}</h1>
+      <section className="auth-card">
+        <div className="auth-brand">
+          <span className="logo-mark">M</span>
+          <h1>
+            {isSignUp ? '새 계정 만들기' : '다시 만나서 반가워요'}
+          </h1>
+          <p>
+            {isSignUp
+              ? '개발 목표를 기록하고 꾸준히 성장해 보세요.'
+              : '로그인하고 오늘의 개발 미션을 이어가세요.'}
+          </p>
+        </div>
 
         <form onSubmit={handleSubmit}>
           <div>
-            <label htmlFor="email">이메일</label>
+            <label htmlFor="email">이메일 주소</label>
             <input
               id="email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="example@email.com"
+              placeholder="name@example.com"
+              autoComplete="email"
               required
             />
           </div>
@@ -81,20 +100,30 @@ function Login() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="6자 이상 입력"
+              placeholder="6자 이상 입력해 주세요"
+              autoComplete={isSignUp ? 'new-password' : 'current-password'}
               required
             />
           </div>
 
-          {error && <p role="alert" className="error-message">{error}</p>}
-          {message && <p role="status" className="success-message">{message}</p>}
+          {error && (
+            <p role="alert" className="error-message">
+              {error}
+            </p>
+          )}
+
+          {message && (
+            <p role="status" className="success-message">
+              {message}
+            </p>
+          )}
 
           <button type="submit" disabled={loading}>
             {loading
               ? '처리 중...'
               : isSignUp
-                ? '회원가입'
-                : '로그인'}
+                ? '회원가입하기'
+                : '로그인하기'}
           </button>
         </form>
 
@@ -102,6 +131,8 @@ function Login() {
           {isSignUp
             ? '이미 계정이 있으신가요?'
             : '아직 계정이 없으신가요?'}
+
+          {' '}
 
           <button
             type="button"
@@ -112,10 +143,10 @@ function Login() {
               setError('')
             }}
           >
-            {isSignUp ? '로그인하기' : '회원가입하기'}
+            {isSignUp ? '로그인' : '회원가입'}
           </button>
         </p>
-      </div>
+      </section>
     </div>
   )
 }

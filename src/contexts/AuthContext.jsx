@@ -15,7 +15,6 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    // 현재 로그인 상태 확인
     async function getInitialSession() {
       const { data, error } = await supabase.auth.getSession()
 
@@ -29,7 +28,6 @@ export function AuthProvider({ children }) {
 
     getInitialSession()
 
-    // 로그인 및 로그아웃 상태 변경 감지
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -44,16 +42,26 @@ export function AuthProvider({ children }) {
 
   // 회원가입
   const signUp = async (email, password) => {
-    return await supabase.auth.signUp({
-      email,
+    const { data, error } = await supabase.auth.signUp({
+      email: email.trim(),
       password,
     })
+
+    if (error) {
+      throw error
+    }
+
+    return {
+      user: data.user,
+      session: data.session,
+      requiresEmailConfirmation: !data.session && !!data.user,
+    }
   }
 
   // 로그인
   const signIn = async (email, password) => {
     return await supabase.auth.signInWithPassword({
-      email,
+      email: email.trim(),
       password,
     })
   }
@@ -78,7 +86,6 @@ export function AuthProvider({ children }) {
   )
 }
 
-// 다른 컴포넌트에서 로그인 정보 사용
 export function useAuth() {
   const context = useContext(AuthContext)
 

@@ -35,14 +35,16 @@ function ItemEditPage() {
   }
 
   return (
-    <div style={{ padding: '40px', maxWidth: '700px', margin: '0 auto' }}>
-      <h1>미션 수정</h1>
+    <div className="page-container">
+      <div className="page-heading"><div><h1>미션 수정</h1><p>미션 정보를 최신 상태로 업데이트하세요.</p></div></div>
+      <div className="form-card">
 
       <ItemForm
         initialData={item}
         onSubmit={handleUpdate}
         submitLabel="수정 완료"
       />
+      </div>
 
       <p>
         <Link to={`/items/${id}`}>취소</Link>

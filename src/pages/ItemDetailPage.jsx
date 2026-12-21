@@ -54,35 +54,24 @@ function ItemDetailPage() {
   }
 
   return (
-    <div style={{ padding: '40px', maxWidth: '800px', margin: '0 auto' }}>
+    <div className="page-container">
+      <section className="detail-card">
+      <div className="item-card-top"><span className={`status status-${item.status}`}>{statusLabels[item.status]}</span><span className={`priority priority-${item.priority}`}>{priorityLabels[item.priority]}</span></div>
       <h1>{item.title}</h1>
 
       <p><strong>상세 설명:</strong></p>
       <p>{item.description || '설명이 없습니다.'}</p>
 
-      <p>
-        <strong>카테고리:</strong> {item.category}
-      </p>
-
-      <p>
-        <strong>진행 상태:</strong> {statusLabels[item.status]}
-      </p>
-
-      <p>
-        <strong>우선순위:</strong> {priorityLabels[item.priority]}
-      </p>
+      <div className="detail-meta"><div><span>카테고리</span><strong>{item.category}</strong></div><div><span>진행 상태</span><strong>{statusLabels[item.status]}</strong></div><div><span>우선순위</span><strong>{priorityLabels[item.priority]}</strong></div>
 
       <p>
         <strong>등록일:</strong>{' '}
         {new Date(item.created_at).toLocaleString('ko-KR')}
       </p>
 
-      <p>
-        <strong>최종 수정일:</strong>{' '}
-        {new Date(item.updated_at).toLocaleString('ko-KR')}
-      </p>
+      <div><span>최종 수정일</span> {new Date(item.updated_at).toLocaleString('ko-KR')}</div></div>
 
-      <div style={{ display: 'flex', gap: '12px', marginTop: '32px' }}>
+      <div className="detail-actions">
         <Link to="/items">목록</Link>
 
         <Link to={`/items/${id}/edit`}>
@@ -93,6 +82,7 @@ function ItemDetailPage() {
           미션 삭제
         </button>
       </div>
+      </section>
     </div>
   )
 }
