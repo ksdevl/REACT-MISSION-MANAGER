@@ -1,8 +1,9 @@
-
 import { Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import useItems from '../hooks/useItems'
 import EmptyState from '../components/common/EmptyState'
+import Loading from '../components/common/Loading'
+import ItemCard from '../components/items/ItemCard'
 
 function Home() {
   const { user } = useAuth()
@@ -58,7 +59,7 @@ function Home() {
       </div>
 
       {loading ? (
-        <p>통계를 불러오는 중...</p>
+        <Loading message="미션 통계를 불러오는 중..." />
       ) : (
         <div className="stats-grid">
           <div className="stat-card">
@@ -92,44 +93,12 @@ function Home() {
         <Link to="/items">전체 보기 →</Link>
       </div>
 
-      {loading ? null : recent.length > 0 ? (
+      {loading ? (
+        <Loading message="최근 미션을 불러오는 중..." />
+      ) : recent.length > 0 ? (
         <div className="item-grid">
           {recent.map((item) => (
-            <article className="item-card" key={item.id}>
-              <div className="item-card-top">
-                <span className={`status status-${item.status}`}>
-                  {item.status === 'done'
-                    ? '완료'
-                    : item.status === 'in_progress'
-                      ? '진행 중'
-                      : '할 일'}
-                </span>
-
-                <span className={`priority priority-${item.priority}`}>
-                  {item.priority === 'high'
-                    ? '높음'
-                    : item.priority === 'medium'
-                      ? '보통'
-                      : '낮음'}
-                </span>
-              </div>
-
-              <h3>
-                <Link to={`/items/${item.id}`}>
-                  {item.title}
-                </Link>
-              </h3>
-
-              <p>{item.description || '설명이 없습니다.'}</p>
-
-              <div className="item-card-bottom">
-                <span>{item.category}</span>
-
-                <Link to={`/items/${item.id}`}>
-                  상세 보기 →
-                </Link>
-              </div>
-            </article>
+            <ItemCard key={item.id} item={item} />
           ))}
         </div>
       ) : (

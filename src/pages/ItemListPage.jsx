@@ -1,9 +1,10 @@
-
-import { useMemo, useState } from 'react'
+﻿import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import useItems from '../hooks/useItems'
 import ItemFilter from '../components/items/ItemFilter'
 import ItemList from '../components/items/ItemList'
+import Loading from '../components/common/Loading'
+import ErrorState from '../components/common/ErrorState'
 
 function ItemListPage() {
   const { items, loading, error, fetchItems } = useItems()
@@ -28,24 +29,20 @@ function ItemListPage() {
         filters.priority === 'all' ||
         item.priority === filters.priority
 
-      return (
-        matchesSearch &&
-        matchesStatus &&
-        matchesPriority
-      )
+      return matchesSearch && matchesStatus && matchesPriority
     })
   }, [items, filters])
 
   if (loading) {
-    return <p>미션 목록을 불러오는 중...</p>
+    return <Loading message="미션 목록을 불러오는 중..." />
   }
 
   if (error) {
     return (
-      <div>
-        <p>오류: {error}</p>
-        <button onClick={fetchItems}>다시 시도</button>
-      </div>
+      <ErrorState
+        message={`미션 목록을 불러오지 못했습니다: ${error.message || error}`}
+        onRetry={fetchItems}
+      />
     )
   }
 
@@ -62,10 +59,7 @@ function ItemListPage() {
         </Link>
       </div>
 
-      <ItemFilter
-        filters={filters}
-        onChange={setFilters}
-      />
+      <ItemFilter filters={filters} onChange={setFilters} />
 
       <p>검색 결과: {filteredItems.length}개</p>
 
